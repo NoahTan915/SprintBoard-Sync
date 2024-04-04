@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Account {
+  id                    String    @id
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now())
+  User                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+}
+
+model Board {
+  id          String    @id
+  name        String
+  workspaceId String    @unique
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now())
+  Workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  Column      Column[]
+}
+
+model Column {
+  id        String   @id
+  name      String
+  position  Int
+  boardId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  Board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  Task      Task[]
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Task {
+  id          String   @id
+  title       String
+  description String?
+  position    Int
+  columnId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+  Column      Column   @relation(fields: [columnId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id              String            @id
+  email           String            @unique
+  name            String?
+  createdAt       DateTime          @default(now())
+  emailVerified   Boolean           @default(false)
+  image           String?
+  updatedAt       DateTime          @default(now())
+  Account         Account[]
+  Session         Session[]
+  Workspace       Workspace[]
+  WorkspaceMember WorkspaceMember[]
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@unique([identifier, value])
+}
+
+model Workspace {
+  id              String            @id
+  name            String
+  ownerId         String
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @default(now())
+  Board           Board?
+  User            User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  WorkspaceMember WorkspaceMember[]
+}
+
+model WorkspaceMember {
+  id          String    @id
+  userId      String
+  workspaceId String
+  role        String    @default("member")
+  User        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+}
