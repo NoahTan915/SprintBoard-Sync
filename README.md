@@ -47,7 +47,7 @@ A full-stack, production-ready productivity platform featuring real-time Kanban 
 
 <img src="https://avatars.githubusercontent.com/Namann-14" width="120" style="border-radius: 50%;" alt="Naman Nayak"/>
 
-### Hi, I'm **Naman** 👋
+### Hi, I'm **Noah tan** 👋
 
 A passionate **Full-Stack Developer** with strong experience in modern web development and building production-ready applications.
 
